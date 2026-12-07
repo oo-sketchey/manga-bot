@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chapter Alerts</title>
+<meta name="description" content="New chapter alerts for The JOJOLands, Detective Conan and Berserk.">
+<meta name="theme-color" content="#F6F3EC" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Chapters">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/icon-192.png">
+<style>
+  :root {
+    --paper: #F6F3EC;
+    --card: #FFFFFF;
+    --ink: #141210;
+    --muted: #6B655D;
+    --rule: #E2DCD0;
+    --tone: #D9D2C4;
+    --accent: #FF6740;
+    --accent-ink: #B83A16;
+    --ok: #2F7A4A;
+    color-scheme: light dark;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #141210;
+      --card: #1E1B18;
+      --ink: #F3EFE6;
+      --muted: #A39C91;
+      --rule: #2F2B27;
+      --tone: #2A2623;
+      --accent: #FF7A57;
+      --accent-ink: #FF9E82;
+      --ok: #6CC48F;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 16px/1.4 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) calc(env(safe-area-inset-bottom) + 24px) env(safe-area-inset-left);
+  }
+  a { color: inherit; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 0 20px; }
+
+  header {
+    position: relative;
+    padding: 28px 0 22px;
+    border-bottom: 3px solid var(--ink);
+    margin-bottom: 22px;
+  }
+  header::after { /* screentone */
+    content: "";
+    position: absolute; right: -20px; top: 0; bottom: 0; width: 55%;
+    background-image: radial-gradient(var(--tone) 28%, transparent 30%);
+    background-size: 9px 9px;
+    -webkit-mask-image: linear-gradient(to left, #000 10%, transparent);
+            mask-image: linear-gradient(to left, #000 10%, transparent);
+    pointer-events: none;
+  }
+  h1 {
+    position: relative; z-index: 1;
+    margin: 0;
+    font-size: 40px; line-height: .95; font-weight: 900; letter-spacing: -0.035em;
+    text-transform: uppercase;
+  }
+  h1 span { color: var(--accent); }
+  .status {
+    position: relative; z-index: 1;
+    display: inline-flex; align-items: center; gap: 7px;
+    margin-top: 12px;
+    font-size: 13px; font-weight: 600; color: var(--muted);
+  }
+  .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .status.on i { background: var(--ok); }
+  .status.on { color: var(--ok); }
+
+  h2 {
+    margin: 30px 0 10px;
+    font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .setup {
+    background: var(--card);
+    border: 2px solid var(--ink);
+    border-radius: 14px;
+    padding: 18px 18px 20px;
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+  .setup[hidden] { display: none; }
+  .setup .step { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--accent-ink); }
+  .setup h3 { margin: 4px 0 8px; font-size: 21px; line-height: 1.2; letter-spacing: -0.01em; }
+  .setup p { margin: 0 0 14px; color: var(--muted); }
+  .setup p:last-child { margin-bottom: 0; }
+  .setup ol { margin: 0 0 4px; padding-left: 20px; color: var(--muted); }
+  .setup ol li { margin: 4px 0; }
+  .setup strong { color: var(--ink); }
+  .share-glyph { display: inline-block; vertical-align: -3px; width: 16px; height: 18px; }
+
+  button, .btn {
+    -webkit-appearance: none; appearance: none;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    width: 100%; min-height: 50px; padding: 12px 16px;
+    border: 2px solid var(--ink); border-radius: 12px;
+    background: var(--accent); color: #141210;
+    font: inherit; font-size: 17px; font-weight: 750;
+    text-decoration: none; cursor: pointer;
+    transition: transform .08s ease;
+  }
+  button:active, .btn:active { transform: translateY(1px); }
+  button.secondary, .btn.secondary { background: transparent; color: var(--ink); }
+  button[disabled] { opacity: .55; }
+  .stack { display: grid; gap: 10px; }
+  .code {
+    width: 100%; height: 86px; margin: 0 0 12px; padding: 10px;
+    border: 1px solid var(--rule); border-radius: 10px;
+    background: var(--paper); color: var(--muted);
+    font: 12px/1.35 ui-monospace, "SF Mono", Menlo, monospace;
+    resize: none;
+  }
+  .linkish {
+    background: none; border: 0; padding: 0; min-height: 0; width: auto; display: inline;
+    color: var(--accent-ink); font-size: 15px; font-weight: 650; text-decoration: underline;
+  }
+
+  .series { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+  .series li {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+    padding: 13px 0; border-bottom: 1px solid var(--rule);
+  }
+  .series .name { font-weight: 750; font-size: 17px; }
+  .series .latest { color: var(--muted); font-size: 14px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .feed a {
+    display: grid; grid-template-columns: 52px 1fr; gap: 14px; align-items: center;
+    padding: 12px; border-radius: 12px; background: var(--card);
+    border: 1px solid var(--rule); text-decoration: none;
+  }
+  .feed a:active { background: var(--tone); }
+  .thumb {
+    width: 52px; height: 72px; border-radius: 6px; overflow: hidden;
+    background: var(--tone) radial-gradient(var(--paper) 25%, transparent 27%) 0 0 / 7px 7px;
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .feed .kicker { font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); }
+  .feed .ch { font-size: 19px; font-weight: 800; letter-spacing: -0.01em; margin: 1px 0; font-variant-numeric: tabular-nums; }
+  .feed .meta { font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+  .empty { color: var(--muted); padding: 18px 0; margin: 0; }
+  .new-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 6px; vertical-align: 2px; }
+
+  footer { margin-top: 34px; font-size: 13px; color: var(--muted); }
+  footer button { margin-top: 10px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom) + 20px);
+    transform: translateX(-50%) translateY(20px); opacity: 0;
+    background: var(--ink); color: var(--paper);
+    padding: 10px 16px; border-radius: 999px; font-size: 15px; font-weight: 650;
+    transition: all .2s ease; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Chapter<br><span>Alerts</span></h1>
+    <div class="status" id="status"><i></i><span id="status-text">Checking…</span></div>
+  </header>
+
+  <!-- Setup: exactly one of these cards is shown, depending on where you are in setup -->
+  <section class="setup" id="card-install" hidden>
+    <div class="step">Step 1 of 3</div>
+    <h3>Add this app to your Home Screen</h3>
+    <ol>
+      <li>Tap <strong>Share</strong>
+        <svg class="share-glyph" viewBox="0 0 16 18" aria-label="Share icon"><path d="M8 1v11M4.5 4.5 8 1l3.5 3.5M3 7.5H1.75v9.5h12.5V7.5H13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        in Safari’s toolbar.</li>
+      <li>Choose <strong>Add to Home Screen</strong>, then <strong>Add</strong>.</li>
+      <li>Open <strong>Chapters</strong> from your Home Screen.</li>
+    </ol>
+    <p>iPhone only sends notifications to apps opened from the Home Screen.</p>
+  </section>
+
+  <section class="setup" id="card-unsupported" hidden>
+    <div class="step">Can’t turn on alerts here</div>
+    <h3>This browser can’t receive push notifications</h3>
+    <p>On iPhone you need iOS 16.4 or later, and the app must be opened from your Home Screen. Update in Settings › General › Software Update, then try again.</p>
+  </section>
+
+  <section class="setup" id="card-enable" hidden>
+    <div class="step">Step 2 of 3</div>
+    <h3>Turn on notifications</h3>
+    <p>When a new English chapter of The JOJOLands, Detective Conan or Berserk is out on MangaDex, you’ll get an alert.</p>
+    <button id="btn-enable" type="button">Turn on notifications</button>
+  </section>
+
+  <section class="setup" id="card-denied" hidden>
+    <div class="step">Notifications are blocked</div>
+    <h3>Allow notifications in Settings</h3>
+    <p>Open <strong>Settings › Notifications › Chapters</strong> and turn on <strong>Allow Notifications</strong>, then come back here.</p>
+  </section>
+
+  <section class="setup" id="card-code" hidden>
+    <div class="step" id="code-step">Step 3 of 3</div>
+    <h3 id="code-title">Give the bot your device code</h3>
+    <p id="code-help">The bot needs this code to reach this phone. Copy it, then save it in GitHub as a secret named <strong>PUSH_SUBSCRIPTION</strong>.</p>
+    <textarea class="code" id="code" readonly aria-label="Device code"></textarea>
+    <div class="stack">
+      <button id="btn-copy" type="button">Copy device code</button>
+      <a class="btn secondary" id="btn-github" target="_blank" rel="noopener"
+         href="https://github.com/oo-sketchey/manga-bot/settings/secrets/actions/new">Open GitHub secrets</a>
+      <button class="secondary" id="btn-done" type="button">I’ve saved it</button>
+    </div>
+  </section>
+
+  <h2>Following</h2>
+  <ul class="series" id="series"></ul>
+
+  <h2>Recent chapters</h2>
+  <ul class="feed" id="feed"><li class="empty">Loading…</li></ul>
+
+  <footer>
+    The bot checks MangaDex every 30 minutes.
+    <div id="footer-actions" hidden>
+      <button class="linkish" id="btn-show-code" type="button">Show device code again</button>
+    </div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
