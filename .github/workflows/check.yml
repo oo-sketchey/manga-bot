@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "*/30 * * * *"
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Send the latest chapter of each series now, as a test"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -23,17 +28,19 @@ jobs:
         with:
           python-version: "3.x"
 
-      - name: Install requests
-        run: pip install requests
+      - name: Install dependencies
+        run: pip install requests pywebpush
 
       - name: Check MangaDex
         env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SUBSCRIPTION: ${{ secrets.PUSH_SUBSCRIPTION }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-        run: python manga_notifier.py --once
+        run: python manga_notifier.py ${{ inputs.test && '--test' || '--once' }}
 
-      - name: Remember posted chapters
+      - name: Remember sent chapters
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add seen_chapters.json || true
+          git add seen_chapters.json docs/feed.json 2>/dev/null || true
           git diff --cached --quiet || (git commit -m "Update seen chapters" && git push)
